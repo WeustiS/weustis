@@ -9,7 +9,7 @@ A static site: a mineral every month, with focus-stacked photos and a live 3D vi
 
 ## Adding a rock
 
-Media is kept in the public store, not here. `rocks/manifest.json` there is the catalog: `current`, then `archive`, newest first. Each rock has a `name`, `date` and `slug`, with photos in `rocks/SLUG/photos/` (`NN-thumb.jpg`, `NN-full.jpg` and a `manifest.json` listing the numbers). For 3D, add `supersplatId`, or `splat`:
+Media is kept in the public store, not here. `rocks/manifest.json` there is the catalog: `current`, then `archive`, newest first. Each rock has a `name`, `date` and `slug`, with photos in `rocks/SLUG/photos/` (`NN-thumb.jpg`, `NN-full.jpg` and a `manifest.json` such as `{"photos": ["01", "02"], "zoom": ["01"]}`). Photos listed in `zoom` show their full-size detail on hover, so give those a large `full` file. For 3D, add `supersplatId`, or `splat`:
 
 ```json
 "splat": {
