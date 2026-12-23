@@ -45,7 +45,15 @@ class Preview(SimpleHTTPRequestHandler):
             return self.send_error(e.code)
 
     def reply(self, body, kind):
-        self.send_response(200)
+        part = re.fullmatch(r"bytes=(\d+)-(\d*)", self.headers.get("Range", ""))  # lets a video jump around
+        if part and int(part[1]) < len(body):
+            first, last, size = int(part[1]), min(int(part[2] or len(body)), len(body) - 1), len(body)
+            body = body[first:last + 1]
+            self.send_response(206)
+            self.send_header("Content-Range", f"bytes {first}-{last}/{size}")
+        else:
+            self.send_response(200)
+        self.send_header("Accept-Ranges", "bytes")
         self.send_header("Content-Type", kind)
         self.send_header("Content-Length", str(len(body)))
         self.end_headers()

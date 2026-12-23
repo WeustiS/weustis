@@ -21,3 +21,5 @@ Media is kept in the public store, not here. `rocks/manifest.json` there is the 
 ```
 
 `small` is for phones and browsers without WebGPU. `poster` is shown while the 3D loads: the starting view drawn at 2400 x 1000. `center` and `distance` place the camera, in the splat's own units.
+
+For a film, add `film` with `file`, a smaller `small` for phones, and a `poster`. All three are paths like the ones above. The page shows it between the 3D view and the photos. MP4 files need `+faststart` so they play before they finish loading.

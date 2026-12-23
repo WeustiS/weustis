@@ -118,5 +118,5 @@ export async function show(canvas, splat, { progress = () => {}, ready = () => {
   await new Promise(done => { const on = () => { if (++drawn > 12) { app.off('frameend', on); done(); } }; app.on('frameend', on); });
   loaded = true;
   ready({ webgpu: device.isWebGPU, url });
-  return { magnify: f => { idle = false; magnify(f); }, reset: () => { idle = false; reset(); }, app, draw };
+  return { rest: () => { idle = false; }, magnify: f => { idle = false; magnify(f); }, reset: () => { idle = false; reset(); }, app, draw };
 }

@@ -52,7 +52,17 @@
 
     main { padding: 56px var(--edge) 72px; max-width: 1560px; margin: 0 auto; }
     h2 { font-size: 1.5rem; font-weight: 600; letter-spacing: -.01em; margin-bottom: 20px; }
-    section + section { margin-top: 72px; }
+    section { scroll-margin-top: 24px; }
+    section:not([hidden]) ~ section { margin-top: 72px; }
+
+    .film { position: relative; aspect-ratio: 16/9; max-width: calc(80svh * 16 / 9); background: #000; border-radius: 4px; overflow: hidden; }
+    .film video { display: block; width: 100%; height: 100%; }
+    .film button { position: absolute; inset: 0; width: 100%; border: 0; background: none; display: grid; place-items: center; }
+    .film button::before { content: ""; grid-area: 1/1; width: clamp(64px, 8vw, 96px); aspect-ratio: 1; border-radius: 50%; border: 1px solid #ffffff40; background: #14181acc; transition: background .2s, transform .2s; }
+    .film button::after { content: ""; grid-area: 1/1; width: clamp(20px, 2.5vw, 30px); aspect-ratio: 6/7; translate: 12% 0; background: var(--text); clip-path: polygon(0 0, 100% 50%, 0 100%); }
+    .film button:hover::before { background: #2a3236; transform: scale(1.05); }
+    .film button:focus-visible { outline-offset: -4px; }
+    .note { color: var(--muted); margin: -12px 0 20px; max-width: 70ch; }
 
     /* Rows of equal height: each photo's share of the row follows its shape, set once it loads */
     .photos { display: flex; flex-wrap: wrap; gap: 10px; --row: clamp(170px, 24vw, 360px); }
@@ -61,7 +71,6 @@
     .photos img { display: block; width: 100%; height: 100%; object-fit: cover; }
     .photos button { position: relative; }
     .photos canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
-    #zoom-hint { color: var(--muted); margin: -12px 0 20px; }
     @media (hover: none) { #zoom-hint { display: none; } }
 
     .rocks { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 270px), 1fr)); gap: 28px 16px; }
@@ -91,7 +100,7 @@
 <header class="stage" id="stage">
   <canvas id="canvas" tabindex="0" role="img" aria-label="3D view. Drag or use the arrow keys to turn it." hidden></canvas>
   <img class="still" id="still" alt="" hidden />
-  <nav><a href="/">weustis</a><a href="#photos">Photos</a><a href="#rocks">All rocks</a></nav>
+  <nav><a href="/">weustis</a><a href="#film" id="film-link" hidden>Film</a><a href="#photos">Photos</a><a href="#rocks">All rocks</a></nav>
   <div class="title">
     <div><p id="date"></p><h1 id="name">&nbsp;</h1></div>
     <div class="tools" id="tools" hidden>
@@ -105,7 +114,12 @@
 </header>
 
 <main>
-  <section id="photos"><h2>Photos</h2><p id="zoom-hint" hidden>Move over a close-up to see it at full detail.</p><div class="photos" id="grid"></div></section>
+  <section id="film" hidden>
+    <h2>How it was made</h2>
+    <p class="note">From the first out-of-focus shot to the finished 3D rock, without words or sound. The rock, the photos and the camera positions are real. The light effects are there to show what happens at each step.</p>
+    <div class="film"><video id="reel" muted playsinline preload="none" aria-label="Film: how the photos became a 3D rock"></video><button id="play" aria-label="Play the film"></button></div>
+  </section>
+  <section id="photos"><h2>Photos</h2><p class="note" id="zoom-hint" hidden>Move over a close-up to see it at full detail.</p><div class="photos" id="grid"></div></section>
   <section id="rocks"><h2>All rocks</h2><div class="rocks" id="list"></div></section>
 </main>
 <footer>Photos are focus stacks: many shots at different focus distances, merged into one sharp picture.</footer>
@@ -143,6 +157,16 @@ for (const r of rocks) {
   if (r === rock) link.setAttribute('aria-current', 'page');
   $('list').append(link);
   albumOf(r).then(({ photos: [first] = [] }) => { if (first) shot.prepend(Object.assign(new Image(), { src: photo(r, first, 'thumb'), alt: '', loading: 'lazy' })); });
+}
+
+if (rock.film) {
+  const { file, small, poster } = rock.film, reel = $('reel'), phone = Math.min(screen.width, screen.height) < 600;
+  reel.poster = `${STORE}/${poster}`;
+  reel.src = `${STORE}/${phone && small || file}`;
+  $('film').hidden = $('film-link').hidden = false;
+  $('play').onclick = () => { reel.controls = true; reel.play(); reel.focus(); };
+  reel.onplay = () => { $('play').hidden = true; window.splatView?.rest(); };
+  reel.onended = () => { if (document.fullscreenElement) return; reel.controls = false; reel.load(); $('play').hidden = false; }; // back to the poster
 }
 
 const { photos = [], zoom = [] } = await albumOf(rock);
